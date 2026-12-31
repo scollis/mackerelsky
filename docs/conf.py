@@ -10,6 +10,7 @@ version = release = importlib.metadata.version("mackerelsky")
 
 extensions = [
     "myst_parser",
+    "sphinx.ext.apidoc",
     "sphinx.ext.autodoc",
     "sphinx.ext.intersphinx",
     "sphinx.ext.mathjax",
@@ -62,3 +63,13 @@ nitpick_ignore = [
 ]
 
 always_document_param_types = True
+
+# Writes one page per public module into docs/api at build time.
+apidoc_modules = [
+    {
+        "path": "../src/mackerelsky",
+        "destination": "api",
+        "module_first": True,
+        "separate_modules": True,
+    },
+]

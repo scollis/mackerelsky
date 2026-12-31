@@ -8,11 +8,11 @@ name = "mackerelsky"
 authors = [
   { name = "Scott Collis", email = "scollis.acrf@gmail.com" },
 ]
-description = "Utilities for building multi-window forecast from publically available repositories. A hobby project which mayb turn serious. A foray into a fully agentically based project building."
+description = "Utilities for building multi-window forecasts from publicly available repositories. A hobby project which may turn serious. A foray into a fully agentically based project building."
 readme = "README.md"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 classifiers = [
   "Development Status :: 1 - Planning",
   "Intended Audience :: Science/Research",
@@ -21,7 +21,6 @@ classifiers = [
   "Programming Language :: Python",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
@@ -29,7 +28,24 @@ classifiers = [
   "Typing :: Typed",
 ]
 dynamic = ["version"]
-dependencies = []
+dependencies = [
+  "act-atmos>=2.3",
+  # Newer ACT (through numba) and gribberish have no wheels for Intel Macs.
+  "act-atmos<2.4; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+  "gribberish<=1.12.1; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+  "arm-pyart>=2.3",
+  "cmweather>=0.3.2",
+  "dynamical-catalog>=1.1",
+  "matplotlib>=3.10",
+  "metpy>=1.7",
+  "numpy>=2.1",
+  "pydantic>=2.12",
+  "pyyaml>=6.0.2",
+  "scipy>=1.15",
+  "siphon>=0.10",
+  "xarray>=2025.1.2",
+  "zarr>=3.2",
+]
 
 [project.urls]
 Homepage = "https://github.com/potofgrass/mackerelsky"
@@ -47,7 +63,7 @@ dev = [
   { include-group = "test" },
 ]
 docs = [
-  "sphinx>=7.0",
+  "sphinx>=8.2",
   "myst_parser>=0.13",
   "sphinx_copybutton",
   "sphinx_autodoc_typehints",
@@ -89,7 +105,7 @@ report.exclude_also = [
 
 [tool.mypy]
 files = ["src", "tests"]
-python_version = "3.11"
+python_version = "3.12"
 warn_unused_configs = true
 strict = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
@@ -111,6 +127,7 @@ extend-select = [
   "ARG",    # flake8-unused-arguments
   "B",      # flake8-bugbear
   "C4",     # flake8-comprehensions
+  "D",      # pydocstyle
   "EM",     # flake8-errmsg
   "EXE",    # flake8-executable
   "FURB",   # refurb
@@ -146,12 +163,16 @@ ignore = [
 # typing-modules = ["mackerelsky._compat.typing"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["T20"]
-"noxfile.py" = ["T20"]
+"docs/conf.py" = ["D"]
+"noxfile.py" = ["D", "T20"]
+"tests/**" = ["D", "T20"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
 
 
 [tool.pylint]
-py-version = "3.11"
+py-version = "3.12"
 ignore-paths = [".*/_version.py"]
 reports.output-format = "colorized"
 similarities.ignore-imports = "yes"
