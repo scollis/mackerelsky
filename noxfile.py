@@ -86,24 +86,6 @@ def docs(session: nox.Session) -> None:
 
 
 @nox.session(default=False)
-def build_api_docs(session: nox.Session) -> None:
-    """
-    Build (regenerate) API docs.
-    """
-
-    session.install("sphinx")
-    session.run(
-        "sphinx-apidoc",
-        "-o",
-        "docs/api/",
-        "--module-first",
-        "--no-toc",
-        "--force",
-        "src/mackerelsky",
-    )
-
-
-@nox.session(default=False)
 def build(session: nox.Session) -> None:
     """
     Build an SDist and wheel.

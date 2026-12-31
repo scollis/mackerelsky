@@ -4,6 +4,7 @@
 :maxdepth: 2
 :hidden:
 
+api/modules
 ```
 
 ```{include} ../README.md
