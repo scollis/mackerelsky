@@ -1,0 +1,39 @@
+schema: 1
+title: Snow chances at Leadville, next 14 days
+
+place:
+  type: point
+  name: Leadville airport (KLXV)
+  latitude: 39.22
+  longitude: -106.32
+  timezone: America/Denver
+
+data:
+  hrrr:
+    source: dynamical.hrrr_48h
+    hours: 48
+    variables: [snowfall, temperature_2m, wind_gust]
+  gefs:
+    source: dynamical.gefs_35day
+    hours: 336
+    variables: [precipitation, frozen_fraction, temperature_2m]
+    transforms:
+      - snowfall_from_precipitation: { snow_ratio: 15 }
+  ens:
+    source: dynamical.ecmwf_ens_15day
+    hours: 336
+    variables: [precipitation, precipitation_type, temperature_2m]
+    transforms:
+      - snowfall_from_precipitation: { snow_ratio: 15 }
+
+pages:
+  - title: Next 48 hours
+    views:
+      - point_timeseries: { data: [hrrr] }
+  - title: Next 14 days
+    views:
+      - ensemble_heatmap: { data: [gefs, ens], variable: snowfall }
+      - exceedance_probability:
+          { data: [gefs, ens], variable: snowfall, thresholds_cm: [5, 15, 30] }
+
+outputs: [pdf]
