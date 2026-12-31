@@ -32,7 +32,7 @@ dependencies = [
   "act-atmos>=2.3",
   # Newer ACT (through numba) and gribberish have no wheels for Intel Macs.
   "act-atmos<2.4; sys_platform == 'darwin' and platform_machine == 'x86_64'",
-  "gribberish<1.13; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+  "gribberish<=1.12.1; sys_platform == 'darwin' and platform_machine == 'x86_64'",
   "arm-pyart>=2.3",
   "cmweather>=0.3.2",
   "dynamical-catalog>=1.1",
