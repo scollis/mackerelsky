@@ -53,7 +53,9 @@ repos:
         additional_dependencies:
           - dynamical-catalog
           - matplotlib
+          - metpy
           - nox
+          - pint
           - pydantic
           - pyproj
           - pytest
