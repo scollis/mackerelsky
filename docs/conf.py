@@ -1,7 +1,15 @@
 from __future__ import annotations
 
 import importlib.metadata
+import sys
+from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+from catalogue import write_catalogue
+
+write_catalogue(Path(__file__).parent / "catalogue.md")
 
 project = "mackerelsky"
 copyright = "2026, Scott Collis"
