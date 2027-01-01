@@ -11,6 +11,7 @@ from matplotlib.colors import BoundaryNorm, LinearSegmentedColormap, ListedColor
 from matplotlib.figure import Figure
 from matplotlib.patches import Patch
 
+from ..convert import to_units
 from ..core.amounts import running_total, totals_between
 from ..core.errors import MackerelskyError
 from ..core.interfaces import VIEWS, Needs
@@ -27,14 +28,9 @@ if TYPE_CHECKING:
 
 LOW, HIGH = 0.1, 0.9
 """The part of the ensemble that a shaded band covers."""
-TRACE = 0.1
-"""Totals below this, in display units, are left blank on a heatmap."""
-_LEVELS = {
-    "cm": (TRACE, 1, 2, 5, 10, 20, 40),
-    "mm": (TRACE, 1, 2, 5, 10, 20, 40),
-    "in": (TRACE, 0.5, 1, 2, 4, 8, 16),
-    "m": (TRACE / 100, 0.01, 0.02, 0.05, 0.1, 0.2, 0.4),
-}
+_LEVELS = (0.1, 1, 2, 5, 10, 20, 40)
+_INCH_LEVELS = (0.1, 0.5, 1, 2, 4, 8, 16)
+"""Where a heatmap changes colour. Totals below the first stay blank."""
 
 
 @VIEWS.register("point_timeseries")
@@ -79,7 +75,7 @@ class PointTimeseries:
             display.clean(axes, f"{title} ({unit})")
             for color, ds in zip(display.SERIES, data.values(), strict=False):
                 values = running_total(ds, name) if amount else _at_valid_time(ds, name)
-                _line(axes, display.convert(values, name, unit), ds, color)
+                _line(axes, to_units(values, unit), ds, color)
             if amount:
                 # A dry forecast still needs a scale that shows it is dry.
                 axes.set_ylim(0, max(axes.get_ylim()[1], 1))
@@ -127,7 +123,7 @@ class EnsembleHeatmap:
         """Draw the figure from datasets keyed by name."""
         _check(data)
         unit = display.unit(self.variable, style)
-        levels = _LEVELS[unit]
+        levels = _INCH_LEVELS if unit in {"in", "inch"} else _LEVELS
         colors = ListedColormap(display.BLUES[:-1]).with_extremes(
             under="white", over=display.BLUES[-1], bad=display.BASELINE
         )
@@ -139,7 +135,7 @@ class EnsembleHeatmap:
             edges = display.local_days(start, end, style.timezone)
             totals = totals_between(ds, self.variable, edges)
             order = np.argsort(totals.sum("period").values, kind="stable")
-            values = display.convert(totals, self.variable, unit)
+            values = to_units(totals, unit)
             rows = values.transpose("member", "period").values[order]
             display.clean(axes, display.run_label(ds))
             axes.grid(visible=False)
@@ -218,7 +214,7 @@ class ExceedanceProbability:
         for axes, ds in zip(panels[:, 0], data.values(), strict=True):
             display.clean(axes, display.run_label(ds))
             total = running_total(ds, self.variable)
-            total = display.convert(total, self.variable, self.unit)
+            total = to_units(total, self.unit)
             for threshold, shade in zip(self.thresholds, shades, strict=False):
                 # Sums of steps can miss a round threshold by a rounding error.
                 reached = (total >= threshold - 1e-6).where(total.notnull())

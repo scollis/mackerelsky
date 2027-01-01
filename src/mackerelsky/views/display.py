@@ -9,7 +9,6 @@ from zoneinfo import ZoneInfo
 import numpy as np
 from matplotlib import dates as mdates
 
-from ..core.errors import MackerelskyError
 from ..core.model import VARIABLES
 
 if TYPE_CHECKING:
@@ -31,14 +30,8 @@ colour blindness only up to three."""
 BLUES = ("#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e")
 """One hue from light to dark, for amounts."""
 
-# For each stored unit: the display units, each with a factor and an offset.
-# The first one is used unless the style says otherwise.
-_UNITS: dict[str, dict[str, tuple[float, float]]] = {
-    "m": {"cm": (100, 0), "in": (1 / 0.0254, 0), "mm": (1000, 0), "m": (1, 0)},
-    "kg m-2": {"mm": (1, 0), "in": (1 / 25.4, 0), "cm": (0.1, 0)},
-    "degC": {"°C": (1, 0), "°F": (1.8, 32)},
-    "m s-1": {"m/s": (1, 0), "km/h": (3.6, 0), "mph": (3600 / 1609.344, 0)},
-}
+_UNITS = {"m": "cm", "kg m-2": "mm", "degC": "°C", "m s-1": "m/s"}
+"""The unit to show for each stored unit, unless the style says otherwise."""
 _LABELS = {
     "temperature_2m": "Temperature",
     "precipitation": "Precipitation",
@@ -53,21 +46,9 @@ def label(name: str) -> str:
 
 
 def unit(name: str, style: Style) -> str:
-    """Return the unit to show a variable in."""
+    """Return the unit to show a variable in. Any unit Pint knows will do."""
     stored = VARIABLES.get(name).units
-    options = _UNITS.get(stored, {stored: (1, 0)})
-    chosen = style.units.get(name, next(iter(options)))
-    if chosen not in options:
-        msg = f"{name} cannot be shown in {chosen!r}; use {', '.join(options)}"
-        raise MackerelskyError(msg)
-    return chosen
-
-
-def convert(values: xr.DataArray, name: str, to: str) -> xr.DataArray:
-    """Convert stored values to a display unit."""
-    stored = VARIABLES.get(name).units
-    factor, offset = _UNITS.get(stored, {}).get(to, (1, 0))
-    return values * factor + offset
+    return style.units.get(name, _UNITS.get(stored, stored))
 
 
 def run_label(ds: xr.Dataset) -> str:

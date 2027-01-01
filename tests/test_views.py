@@ -47,6 +47,7 @@ def steps(point: xr.Dataset) -> xr.Dataset:
 
 def test_running_total(steps: xr.Dataset) -> None:
     total = running_total(steps, "snowfall")
+    assert total.attrs["units"] == "m"
     assert (total["time"].values == hours(0, 3, 6, 12, 18)).all()
     np.testing.assert_allclose(total.sel(member=2), [0, 0.02, 0.04, 0.06, 0.08])
     steps["snowfall"][2, 1] = np.nan
@@ -162,7 +163,7 @@ def test_wrong_settings(name: str, settings: dict[str, Any], message: str) -> No
 
 def test_unknown_unit_and_too_many_datasets(steps: xr.Dataset) -> None:
     view = VIEWS.get("point_timeseries")(**SERIES)
-    with pytest.raises(MackerelskyError, match="use cm, in, mm, m"):
-        view.render({"a": steps}, Style(units={"snowfall": "feet"}))
+    with pytest.raises(MackerelskyError, match="cannot become 'K'"):
+        view.render({"a": steps}, Style(units={"snowfall": "K"}))
     with pytest.raises(MackerelskyError, match="3 datasets at most"):
         view.render(dict.fromkeys("abcd", steps), STYLE)

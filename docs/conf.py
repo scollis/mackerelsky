@@ -59,7 +59,7 @@ intersphinx_mapping = {
 
 # Types from other packages, whose documentation is not linked.
 nitpick_ignore_regex = [
-    (r"py:.*", r"(annotated_types|matplotlib|numpy|pydantic|xarray|xr|np)\..*"),
+    (r"py:.*", r"(annotated_types|matplotlib|numpy|pint|pydantic|xarray|xr|np)\..*"),
     (r"py:class", r"mackerelsky\..*\._\w+"),  # Private base classes.
 ]
 

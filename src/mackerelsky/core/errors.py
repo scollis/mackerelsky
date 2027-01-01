@@ -41,3 +41,7 @@ class RegistryError(MackerelskyError):
 
 class RunNotAvailableError(MackerelskyError):
     """No model run meets the request."""
+
+
+class UnitsError(MackerelskyError):
+    """A field has no unit, or one that does not fit its use."""

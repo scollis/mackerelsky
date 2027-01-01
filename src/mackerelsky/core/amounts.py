@@ -27,7 +27,8 @@ def running_total(ds: xr.Dataset, name: str) -> xr.DataArray:
     total = xr.concat(
         [start, total], "lead_time", coords="minimal", compat="override"
     ).drop_vars(["lead_time", "valid_time", "step_start", "step_end"], errors="ignore")
-    return total.rename(lead_time="time").assign_coords(time=_bounds(ds))
+    total = total.rename(lead_time="time").assign_coords(time=_bounds(ds))
+    return total.assign_attrs(ds[name].attrs)
 
 
 def totals_between(
@@ -53,6 +54,7 @@ def totals_between(
         (ds[name].drop_vars("lead_time") * weights)
         .where(weights > 0, 0)
         .sum("lead_time", skipna=False)
+        .assign_attrs(ds[name].attrs)
     )
 
 
