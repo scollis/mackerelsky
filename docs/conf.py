@@ -57,6 +57,12 @@ intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
 }
 
+# Types from other packages, whose documentation is not linked.
+nitpick_ignore_regex = [
+    (r"py:.*", r"(annotated_types|matplotlib|numpy|pydantic|xarray|xr|np)\..*"),
+    (r"py:class", r"mackerelsky\..*\._\w+"),  # Private base classes.
+]
+
 nitpick_ignore = [
     ("py:class", "_io.StringIO"),
     ("py:class", "_io.BytesIO"),
