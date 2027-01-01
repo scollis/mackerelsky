@@ -1,5 +1,5 @@
 schema: 1
-title: Snow chances at Leadville, next 14 days
+title: Snow chances, next 14 days
 
 place:
   type: point
@@ -8,6 +8,9 @@ place:
   longitude: -106.32
   timezone: America/Denver
 
+# GEFS and ECMWF ENS have no snowfall of their own, so their totals depend on
+# snow_ratio, the depth of new snow for each unit of melted water. 15 is only a
+# starting point: set it for your place and season.
 data:
   hrrr:
     source: dynamical.hrrr_48h

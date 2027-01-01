@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -18,11 +17,13 @@ from mackerelsky.core.interfaces import (
     SourceInfo,
 )
 from mackerelsky.core.recipe import check_recipe, load_recipe, parse_recipe
+from mackerelsky.recipes import find_recipe
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
+    from pathlib import Path
 
-EXAMPLE = Path(__file__).parent / "data" / "snow_chances_14day.yml"
+EXAMPLE = find_recipe("snow_chances_14day")
 
 
 def make_source(variables: str, members: int) -> Callable[[], Any]:

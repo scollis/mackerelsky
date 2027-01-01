@@ -45,6 +45,10 @@ class Step(_Model):
     name: str
     settings: dict[str, Any] = pydantic.Field(default_factory=dict)
 
+    @pydantic.model_serializer
+    def _to_yaml(self) -> str | dict[str, Any]:
+        return {self.name: self.settings} if self.settings else self.name
+
     @pydantic.model_validator(mode="before")
     @classmethod
     def _from_yaml(cls, value: Any) -> Any:
@@ -89,6 +93,10 @@ class Recipe(_Model):
     data: Annotated[dict[str, DataEntry], pydantic.Field(min_length=1)]
     pages: Annotated[tuple[PageEntry, ...], pydantic.Field(min_length=1)]
     outputs: Annotated[tuple[str, ...], pydantic.Field(min_length=1)]
+
+    def to_yaml(self) -> dict[str, Any]:
+        """Return the recipe as plain values, in the layout of a recipe file."""
+        return self.model_dump(mode="json", by_alias=True, exclude_none=True)
 
 
 def load_recipe(path: Path) -> Recipe:

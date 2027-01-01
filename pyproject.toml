@@ -49,6 +49,9 @@ dependencies = [
   "zarr>=3.2",
 ]
 
+[project.scripts]
+mackerelsky = "mackerelsky.cli:main"
+
 [project.urls]
 Homepage = "https://github.com/potofgrass/mackerelsky"
 "Bug Tracker" = "https://github.com/potofgrass/mackerelsky/issues"
@@ -176,6 +179,7 @@ ignore = [
 "noxfile.py" = ["D", "T20"]
 "tests/**" = ["D", "T20"]
 "tools/**" = ["T20"]
+"src/mackerelsky/cli.py" = ["T20"]
 
 [tool.ruff.lint.flake8-type-checking]
 runtime-evaluated-base-classes = ["pydantic.BaseModel"]
