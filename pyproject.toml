@@ -40,6 +40,7 @@ dependencies = [
   "metpy>=1.7",
   "numpy>=2.1",
   "pydantic>=2.12",
+  "pyproj>=3.7",
   "pyyaml>=6.0.2",
   "scipy>=1.15",
   "siphon>=0.10",
@@ -85,7 +86,8 @@ env-vars.PYTHONWARNDEFAULTENCODING = "1"
 
 [tool.pytest]
 minversion = "9.0"
-addopts = ["-ra", "--showlocals"]
+addopts = ["-ra", "--showlocals", "-m", "not live"]
+markers = ["live: opens real datasets over the network"]
 strict = true
 filterwarnings = [
   "error",
@@ -167,6 +169,7 @@ ignore = [
 "docs/conf.py" = ["D"]
 "noxfile.py" = ["D", "T20"]
 "tests/**" = ["D", "T20"]
+"tools/**" = ["T20"]
 
 [tool.ruff.lint.flake8-type-checking]
 runtime-evaluated-base-classes = ["pydantic.BaseModel"]
@@ -183,6 +186,7 @@ similarities.ignore-imports = "yes"
 messages_control.disable = [
   "design",
   "fixme",
+  "import-outside-toplevel",
   "line-too-long",
   "missing-module-docstring",
   "missing-function-docstring",

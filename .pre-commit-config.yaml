@@ -51,12 +51,15 @@ repos:
         files: src|tests|noxfile.py
         args: []
         additional_dependencies:
+          - dynamical-catalog
           - matplotlib
           - nox
           - pydantic
+          - pyproj
           - pytest
           - types-PyYAML
           - xarray
+          - zarr
 
   - repo: https://github.com/codespell-project/codespell
     rev: "v2.4.3"
